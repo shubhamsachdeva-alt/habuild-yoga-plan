@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HaBuild Report to Yoga Plan</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <main class="app">
+      <section class="hero" aria-labelledby="app-title">
+        <div class="hero-copy">
+          <p class="eyebrow">HaBuild Care Desk</p>
+          <h1 id="app-title">Medical Report to Yoga Plan</h1>
+          <p class="hero-text">
+            Upload a report or paste report notes. Get a safe daily yoga suggestion with channel videos when available.
+          </p>
+        </div>
+        <div class="hero-meta">
+          <span>Step 1: Read report</span>
+          <span>Step 2: Safety filter</span>
+          <span>Step 3: Asana plan</span>
+        </div>
+      </section>
+
+      <section class="grid single-column">
+        <article class="panel input-panel" aria-labelledby="input-title">
+          <h2 id="input-title">Your Information</h2>
+          <form id="recommendation-form">
+            <section class="form-section info-grid">
+              <div>
+                <p class="section-title">Member Profile</p>
+                <label for="member-name">Name</label>
+                <input id="member-name" name="memberName" placeholder="Rajesh Kumar" />
+                <div class="field-row">
+                  <div>
+                    <label for="member-age">Age</label>
+                    <input id="member-age" name="memberAge" type="number" min="10" max="100" placeholder="52" />
+                  </div>
+                  <div>
+                    <label for="patient-sex">Gender</label>
+                    <select id="patient-sex" name="patientSex">
+                      <option value="">Not specified</option>
+                      <option value="female">Female</option>
+                      <option value="male">Male</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <p class="section-title">Report Upload</p>
+                <label for="medical-file">Upload medical report</label>
+                <input id="medical-file" name="medicalFile" type="file" accept=".txt,.pdf,.png,.jpg,.jpeg" />
+                <label for="medical-scan">Or scan report image</label>
+                <input id="medical-scan" name="medicalScan" type="file" accept="image/*" capture="environment" />
+                <p id="file-note" class="hint">No file selected.</p>
+              </div>
+            </section>
+
+            <section class="form-section info-grid">
+              <div>
+                <p class="section-title">Additional Notes</p>
+                <label for="report-text">Notes</label>
+                <textarea id="report-text" name="reportText" rows="4" placeholder="Experiencing lower back pain and mild fatigue..."></textarea>
+              </div>
+              <div>
+                <p class="section-title">Wellness Goal</p>
+                <label for="goal">Primary goal</label>
+                <select id="goal" name="goal">
+                  <option value="general">General wellness</option>
+                  <option value="stress_relief">Stress relief</option>
+                  <option value="mobility">Improve flexibility and reduce pain</option>
+                  <option value="weight_support">Weight support</option>
+                  <option value="pain_management">Pain management</option>
+                </select>
+                <p class="goal-note">Your personalized yoga and diet plan will focus on your selected goal alongside your medical markers.</p>
+              </div>
+            </section>
+
+            <input id="ocr-provider" name="ocrProvider" type="hidden" value="lab_api" />
+            <p class="hint">Report reader: <strong>Lab Report API (locked)</strong></p>
+
+            <details class="advanced-settings">
+              <summary>Advanced settings</summary>
+              <label for="ocr-endpoint">Extractor API endpoint</label>
+              <input id="ocr-endpoint" name="ocrEndpoint" placeholder="http://localhost:3000/v1/lab/analyze" />
+
+              <label for="ocr-token">Extractor API token (optional)</label>
+              <input id="ocr-token" name="ocrToken" type="password" placeholder="Bearer token" />
+              <p id="api-health" class="api-health checking">Lab API status: checking...</p>
+            </details>
+
+            <button class="primary" type="submit">Generate recommendation</button>
+          </form>
+        </article>
+
+        <article class="panel output-panel" aria-labelledby="output-title">
+          <p class="eyebrow">Output</p>
+          <h2 id="output-title">Recommended practice</h2>
+          <div class="flow-steps" aria-label="Analysis progress">
+            <span id="step-read" class="flow-step"><b class="step-dot">1</b><span>Read report</span></span>
+            <span id="step-confirm" class="flow-step"><b class="step-dot">2</b><span>Confirm markers</span></span>
+            <span id="step-plan" class="flow-step"><b class="step-dot">3</b><span>Get plan</span></span>
+          </div>
+          <p id="output-status" class="status">Add report details and click Generate recommendation.</p>
+          <p id="report-read-banner" class="read-banner">Waiting for report input.</p>
+          <p id="analysis-time" class="hint"></p>
+          <div class="audio-controls">
+            <label for="audio-language">Audio language</label>
+            <select id="audio-language" aria-label="Audio language">
+              <option value="en-IN">English</option>
+              <option value="hi-IN">Hindi</option>
+            </select>
+            <div class="audio-buttons">
+              <button id="read-audio" type="button" class="button">Read Report Audio</button>
+              <button id="stop-audio" type="button" class="button">Stop Audio</button>
+              <button id="voice-notes" type="button" class="button">Speak Notes</button>
+            </div>
+            <p id="audio-status" class="hint">Audio mode ready.</p>
+          </div>
+          <div class="report-actions">
+            <button id="download-report" type="button" class="button" disabled>Download user report (PDF)</button>
+          </div>
+          <p id="reading-indicator" class="reading-indicator"></p>
+          <p id="read-quality" class="hint"></p>
+          <p id="provider-status" class="hint"></p>
+          <p id="understanding-confidence" class="confidence-overall"></p>
+
+          <div class="result-tabs" role="tablist" aria-label="Result sections">
+            <button class="tab-btn active" type="button" data-tab="findings">Findings</button>
+            <button class="tab-btn" type="button" data-tab="yoga">Yoga</button>
+            <button class="tab-btn" type="button" data-tab="diet">Diet</button>
+            <button class="tab-btn" type="button" data-tab="prakriti">Prakriti</button>
+            <button class="tab-btn" type="button" data-tab="videos">Videos</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="findings">
+            <section class="result-block">
+              <h3>Risk Scores</h3>
+              <p id="risk-summary" class="hint">Risk scoring appears after report analysis.</p>
+              <div id="risk-scores-grid" class="risk-scores-grid"></div>
+            </section>
+
+            <section class="result-block">
+              <h3>Human body analysis</h3>
+              <p id="body-analysis-status" class="hint">Upload a report to start body-zone analysis.</p>
+              <div class="body-analysis-wrap">
+                <div id="body-model" class="body-model">
+                  <div class="body-shell">
+                    <div class="body-figure">
+                      <span class="body-head"></span>
+                      <span class="body-torso"></span>
+                      <span class="body-arm body-arm-left"></span>
+                      <span class="body-arm body-arm-right"></span>
+                      <span class="body-leg body-leg-left"></span>
+                      <span class="body-leg body-leg-right"></span>
+                      <span class="body-zone" data-zone="head" title="Head / Thyroid"></span>
+                      <span class="body-zone" data-zone="chest" title="Heart / Blood pressure"></span>
+                      <span class="body-zone" data-zone="core" title="Core / Sugar metabolism"></span>
+                      <span class="body-zone" data-zone="spine" title="Back / Spine"></span>
+                      <span class="body-zone" data-zone="joints" title="Joints / Mobility"></span>
+                      <span class="body-zone" data-zone="whole" title="Whole body / Micronutrients"></span>
+                    </div>
+                  </div>
+                </div>
+                <ul id="body-analysis-findings"></ul>
+              </div>
+            </section>
+
+            <section class="result-block">
+              <h3>Key Findings From Your Lab Report</h3>
+              <ul id="key-findings-live"></ul>
+            </section>
+
+            <section class="result-block">
+              <h3>Confirm extracted markers</h3>
+              <p id="marker-review-hint" class="hint">Extract markers first, then confirm values.</p>
+              <div id="marker-review"></div>
+              <button id="confirm-markers" type="button" class="primary" disabled>Analyze with confirmed markers</button>
+            </section>
+
+            <section class="result-block">
+              <h3>Report gist</h3>
+              <ul id="gist-list"></ul>
+            </section>
+
+            <section class="result-block">
+              <h3>Report highlights</h3>
+              <ul id="highlights-list"></ul>
+            </section>
+
+            <section class="result-block">
+              <h3>Complete analysis</h3>
+              <ul id="analysis-list"></ul>
+            </section>
+
+            <section class="result-block">
+              <h3>Key findings (needs attention)</h3>
+              <ul id="conditions-list"></ul>
+            </section>
+
+            <section class="result-block">
+              <h3>What looks good</h3>
+              <ul id="do-list"></ul>
+            </section>
+
+            <section class="result-block">
+              <h3>What to take care now</h3>
+              <ul id="avoid-list"></ul>
+            </section>
+          </div>
+
+          <div class="tab-panel" data-panel="yoga">
+            <section class="result-block">
+              <h3>Yoga recommendation</h3>
+              <ul id="care-list"></ul>
+            </section>
+            <section class="result-block">
+              <h3>Safety notes</h3>
+              <ul id="safety-list"></ul>
+            </section>
+          </div>
+
+          <div class="tab-panel" data-panel="diet">
+            <section class="result-block">
+              <h3>Vegetarian food guidance</h3>
+              <ul id="diet-list"></ul>
+              <p id="doctor-advice" class="doctor-advice"></p>
+            </section>
+            <section class="result-block">
+              <h3>Vitamin D + B12 tracker</h3>
+              <p id="micronutrient-status" class="hint">Generate recommendation to start tracker.</p>
+              <ul id="micronutrient-focus"></ul>
+              <div class="tracker-grid">
+                <div id="vitamin-d-card" class="tracker-card"></div>
+                <div id="b12-card" class="tracker-card"></div>
+              </div>
+              <div class="tracker-controls">
+                <label for="retest-weeks">Retest interval</label>
+                <select id="retest-weeks">
+                  <option value="8">8 weeks</option>
+                  <option value="12">12 weeks</option>
+                  <option value="16">16 weeks</option>
+                </select>
+                <label for="retest-date">Next retest date</label>
+                <input id="retest-date" type="date" />
+              </div>
+              <p id="retest-summary" class="read-banner">Set retest date to see timeline.</p>
+              <ul id="retest-timeline"></ul>
+              <div class="tracker-actions">
+                <button id="download-retest-reminder" type="button" class="button">Download reminder calendar</button>
+                <button id="copy-retest-reminder" type="button" class="button">Copy reminder text</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="tab-panel" data-panel="prakriti">
+            <section class="result-block">
+              <h3>Ayurvedic prakriti analysis</h3>
+              <p id="prakriti-summary" class="hint">Prakriti analysis will appear after report read.</p>
+              <p id="prakriti-dominant" class="prakriti-dominant"></p>
+              <div id="prakriti-scores" class="prakriti-scores"></div>
+              <ul id="prakriti-indicators"></ul>
+              <ul id="prakriti-yoga"></ul>
+              <ul id="prakriti-food"></ul>
+              <p id="prakriti-caution" class="doctor-advice"></p>
+            </section>
+          </div>
+
+          <div class="tab-panel" data-panel="videos">
+            <section class="result-block">
+              <h3>Video recommendations (Saurabh Bothra channel)</h3>
+              <ul id="video-list"></ul>
+              <p id="video-fallback" class="hint"></p>
+            </section>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
